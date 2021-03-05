@@ -66,3 +66,29 @@ You can check the minikube ip with nodeport that we just exposed to see final re
 
 ![3](https://user-images.githubusercontent.com/38520491/109948890-fe469a80-7cef-11eb-8597-695dcfb2d073.PNG)
 
+Next step is to install `prometheus` to monitor kubernetes and our application.
+
+We install `prometheus` with `Helm.` First you need to add `prometheus repo` to your `Helm`.
+
+`helm repo add prometheus-community https://prometheus-community.github.io/helm-charts`
+
+Then you can then run `helm search repo prometheus-community` to see the charts.
+
+![4](https://user-images.githubusercontent.com/38520491/110074596-b6c71980-7d96-11eb-8f13-0d9feda4908f.PNG)
+
+Then we proceed to install `prometheus-operator`. The differences between `prometheus-operator` and `prometheus` in this chart are that `prometheus-operator` comes with `Grafana` too and it's deprecated, but `prometheus` comes with only `prometheus`. In this example we use `prometheus-operator`.
+Another tiny thing that we could create a new `namespace` in kubernetes called monitoring and grant some privileges to it and create `prometheus-operator` in that space, but we move on with our `default namespace` in kubernetes.
+
+Run this command to install `prometheus-operator`:
+
+`helm install prometheus-operator prometheus-community/prometheus-operator`
+
+To check the result run `helm list` to see the applications that `helm` installed.
+
+![6](https://user-images.githubusercontent.com/38520491/110076707-2db1e180-7d9a-11eb-8174-657abccfec0f.PNG)
+
+Now we need to access our `Grafana` dashboard. Run this command to get that.
+
+
+
+
