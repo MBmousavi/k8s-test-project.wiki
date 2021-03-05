@@ -87,7 +87,38 @@ To check the result run `helm list` to see the applications that `helm` installe
 
 ![6](https://user-images.githubusercontent.com/38520491/110076707-2db1e180-7d9a-11eb-8174-657abccfec0f.PNG)
 
-Now we need to access our `Grafana` dashboard. Run this command to get that.
+Now we need to access our `Grafana` dashboard. First we need to get pod name of `Grafana` to forward it's port to our host operating system.
+
+![8](https://user-images.githubusercontent.com/38520491/110079415-56d47100-7d9e-11eb-8f60-3aadd722a458.PNG)
+
+The with `kubectl port-forward prometheus-operator-grafana-XXXXXXXXXX-XXXXX 3000:3000` we do this. Now `Grafana` dashboard is accessible in `http://127.0.0.1:3000/`
+
+![7](https://user-images.githubusercontent.com/38520491/110079706-afa40980-7d9e-11eb-9a40-e487a8c4ed27.PNG)
+
+Take your time to explore the dashboard. We can see `prometheus` is monitoring pods, nodes, resource usage and so much other stuff.
+
+![9](https://user-images.githubusercontent.com/38520491/110080369-9780ba00-7d9f-11eb-9f41-d472b96a810e.PNG)
+
+
+
+
+* Question: Describe a solution for zero-downtime deployment with Kubernetes.
+
+In General kubernets has 2 types of strategy to update an application. `Recreate` and `Rolling Update`. `Rolling Update` is the default.
+
+`Rolling Update` means a `new deployment` start scaling up or creating and the `old deployment` start scaling down or terminating.
+
+`Rolling Update` is tied with 2 important concepts (or variables) in kubernetes: `Max Surge` and `Max Unavailable`.
+
+Deployment ensures that only a certain number of Pods are down while they are being updated. By default, it ensures that at least 75% of the desired number of Pods are up (25% max unavailable).
+
+Deployment also ensures that only a certain number of Pods are created above the desired number of Pods. By default, it ensures that at most 125% of the desired number of Pods are up (25% max surge).
+
+Deployment first created a new Pod, then deleted some old Pods, and created new ones. It does not kill old Pods until a sufficient number of new Pods have come up, and does not create new Pods until a sufficient number of old Pods have been killed. So if something goes wrong for example wring image and we have 10 pods, only 2 of them become unavailable not all of them. with `Rolling Update` feature of kubernetes we can have minimum or maybe zero downtime for updating our applications.
+
+Another strategy is `Recreate`. It terminates all pods in the current deployment and start to create new pods for new deployment. 
+
+
 
 
 
