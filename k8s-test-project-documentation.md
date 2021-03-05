@@ -1,5 +1,5 @@
 # Stage 1: Application
-The sample Go application should be dockerize. We do this by creating a simple multi stage Dockerfile. The Dockerfile is in docker directory in our repo.
+The sample Go application should be dockerized. We do this by creating a simple multi stage Dockerfile. The Dockerfile is in docker directory in our repo.
 Next step is to build our image with proper tag and push it into docker hub.
 
 `docker build . -t smbmousavi/testgoapp:<tag-name>`
@@ -27,7 +27,7 @@ After installing run these 2 commands to check cluster status and ip:
 ![1](https://user-images.githubusercontent.com/38520491/109940286-22ea4480-7ce7-11eb-9523-752246de6393.PNG)
 
 Next step is to setup `Helm`. Helm is "The Kubernetes package manager", and just like `kubectl` it should be install on our host operating system.
-We use this [link](https://github.com/helm/helm/releases) to install `Helm` on our windows 10.
+We use this [link](https://github.com/helm/helm/releases) to install `Helm` on windows 10.
 
 ![2](https://user-images.githubusercontent.com/38520491/109943302-49f64580-7cea-11eb-860f-8ad8aa94e767.PNG)
 
