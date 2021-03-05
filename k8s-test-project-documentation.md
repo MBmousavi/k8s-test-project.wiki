@@ -6,7 +6,9 @@ Next step is to build our image with proper tag and push it into docker hub.
 
 `docker push smbmousavi/testgoapp:<tag-name>`
 
-For health check we use `livenessProbe` feature of kubernetes. It will be configured in deployment.yaml file.
+For health check we use `livenessProbe` feature of kubernetes. It will be configured in `deployment.yaml` file.
+
+In the `deployment.yaml` file, you can see that the Pod has a single container. The `periodSeconds` field specifies that the kubelet should perform a liveness probe every 5 seconds. The `initialDelaySeconds` field tells the kubelet that it should wait 5 seconds before performing the first probe. To perform a probe, the kubelet sends an HTTP GET request to the server that is running in the container and listening on port 8020. If the handler for the server's `/` path returns a success code, the kubelet considers the container to be alive and healthy. If the handler returns a failure code, the kubelet kills the container and restarts it.
 
 # Stage 2: Kubernetes Cluster 
 We setup our kubernetes with minikube. Minikube is an application that provide a single node kubernetes on your local system.
