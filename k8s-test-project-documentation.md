@@ -114,7 +114,7 @@ Deployment ensures that only a certain number of Pods are down while they are be
 
 Deployment also ensures that only a certain number of Pods are created above the desired number of Pods. By default, it ensures that at most 125% of the desired number of Pods are up (25% max surge).
 
-Deployment first created a new Pod, then deleted some old Pods, and created new ones. It does not kill old Pods until a sufficient number of new Pods have come up, and does not create new Pods until a sufficient number of old Pods have been killed. So if something goes wrong for example wring image and we have 10 pods, only 2 of them become unavailable not all of them. with `Rolling Update` feature of kubernetes we can have minimum or maybe zero downtime for updating our applications.
+Deployment first created a new Pod, then deleted some old Pods, and created new ones. It does not kill old Pods until a sufficient number of new Pods have come up, and does not create new Pods until a sufficient number of old Pods have been killed. So if something goes wrong for example wrong image and we have 10 pods, only 2 of them become unavailable not all of them. with `Rolling Update` feature of kubernetes we can have minimum or maybe zero downtime for updating our applications.
 
 Another strategy is `Recreate`. It terminates all pods in the current deployment and start to create new pods for new deployment. 
 
