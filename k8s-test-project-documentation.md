@@ -1,14 +1,24 @@
 # Stage 1: Application
 The sample Go application should be dockerized. We do this by creating a simple multi stage Dockerfile. The Dockerfile is in docker directory in our repo.
 Next step is to build our image with proper tag and push it into docker hub.
+The dockerfile and the main.go files are in the same directory.
 
 `docker build . -t smbmousavi/testgoapp:<tag-name>`
 
+You have to be authenticated to push to docker hub. 
+
 `docker push smbmousavi/testgoapp:<tag-name>`
 
-For health check we use `livenessProbe` feature of kubernetes. It will be configured in `deployment.yaml` file.
+We use 2 methods for application health check:
 
+1. Kubernetes `livenessProbe`:
+
+It will be configured in `deployment.yaml` file.
 In the `deployment.yaml` file, you can see that the Pod has a single container. The `periodSeconds` field specifies that the kubelet should perform a liveness probe every 5 seconds. The `initialDelaySeconds` field tells the kubelet that it should wait 5 seconds before performing the first probe. To perform a probe, the kubelet sends an HTTP GET request to the server that is running in the container and listening on port 8020. If the handler for the server's `/` path returns a success code, the kubelet considers the container to be alive and healthy. If the handler returns a failure code, the kubelet kills the container and restarts it.
+
+2. Application health check endpoint:
+
+In main.go we defined a `/health` endpoint. If it returns 200 http status code, application is up and running. 
 
 # Stage 2: Kubernetes Cluster 
 We setup our kubernetes with minikube. Minikube is an application that provide a single node kubernetes on your local system.
@@ -41,13 +51,13 @@ Helm created a bunch of files for you in that directory that are usually importa
 
 We only need these files and other files can be deleted:
 
-`Chart.yaml`
+`k8s/Chart.yaml`
 
-`templates/deployment.yaml`
+`k8s/templates/deployment.yaml`
 
-`templates/service.yaml`
+`k8s/templates/service.yaml`
 
-`values.yaml`
+`k8s/values.yaml`
 
 All these files are added into our repo. It looks very similar to plain Kubernetes file. For example you can see different placeholders for the replica count environment variable. The `replicas: {{ .Values.replicaCount }}` will be filled with `replicaCount: 3` from values.yaml file.
 This feature gives us ability to dynamically change our application attributes, and don't need to hardcode them.
@@ -101,8 +111,56 @@ Take your time to explore the dashboard. We can see `prometheus` is monitoring p
 
 ![9](https://user-images.githubusercontent.com/38520491/110080369-9780ba00-7d9f-11eb-9f41-d472b96a810e.PNG)
 
+***
+
+* Application Health Check with `prometheus BlackBox Exporter`
+
+We use another help repo (stable - https://charts.helm.sh/stable) for setup `prometheus BlackBox Exporter` and `Grafana`. It's a deprecated repo but it's fine for our test project.
+
+First step is to add helm repo:
+
+`helm repo add stable https://charts.helm.sh/stable`
+
+it's good to run a `helm repo update`. Now we need 3 applications to install with helm:
+
+`helm install prometheus stable/prometheus`
+
+`helm install prometheus-blackbox-exporter stable/prometheus-blackbox-exporter`
+
+`helm install grafana stable/grafana`
+
+Now we have to tell Prometheus how to get the blackbox exporter. Here we enter the HTTP endpoint that is to be queried by the Blackbox Exporter. We write the additional configuration in a file and deploy it via Helm Upgrade: `prom-blackbox-scrape.yaml` (It's in the code repo)
+
+`helm upgrade --reuse-values -f prom-blackbox.yaml prometheus stable/prometheus`
+
+Now we port forward Prometheus, Grafana and Blackbox Exporter panel to see what just happened.
+
+`kubectl get pods` then forward ports for every desired pods.
+
+`kubectl port-forward prometheus-server-xxxxxxxxx-xxxxx 9090:9090`
+
+`kubectl port-forward prometheus-blackbox-exporter-xxxxxxxxx-xxxxx 9115:9115`
+
+`kubectl port-forward grafana-xxxxxxxxx-xxxxx 3000:3000`
+
+Prometheus:
+
+![11](https://user-images.githubusercontent.com/38520491/110339976-fe230380-803d-11eb-8d7e-fb10ec5d6c56.PNG)
 
 
+Blackbox Exporter:
+
+![12](https://user-images.githubusercontent.com/38520491/110340134-2874c100-803e-11eb-9070-880d98213df1.PNG)
+
+The metrics that are storing into Prometheus:
+
+![13](https://user-images.githubusercontent.com/38520491/110340246-4b9f7080-803e-11eb-97f6-04896cdd4cb6.PNG)
+
+Now we can login into Grafna dashboard and create some monitoring panel for our application, It's just a example of what we can do:
+
+![14](https://user-images.githubusercontent.com/38520491/110340852-f3b53980-803e-11eb-803f-9db9fed779bd.PNG)
+
+***
 
 * Question: Describe a solution for zero-downtime deployment with Kubernetes.
 
@@ -119,9 +177,3 @@ Deployment also ensures that only a certain number of Pods are created above the
 Deployment first created a new Pod, then deleted some old Pods, and created new ones. It does not kill old Pods until a sufficient number of new Pods have come up, and does not create new Pods until a sufficient number of old Pods have been killed. So if something goes wrong for example wrong image and we have 10 pods, only 2 of them become unavailable not all of them. with `Rolling Update` feature of kubernetes we can have minimum or maybe zero downtime for updating our applications.
 
 Another strategy is `Recreate`. It terminates all pods in the current deployment and start to create new pods for new deployment. 
-
-
-
-
-
-
