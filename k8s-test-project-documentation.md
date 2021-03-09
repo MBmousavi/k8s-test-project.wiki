@@ -115,7 +115,7 @@ Take your time to explore the dashboard. We can see `prometheus` is monitoring p
 
 * Application Health Check with `prometheus BlackBox Exporter`
 
-We use another help repo (stable - https://charts.helm.sh/stable) for setup `prometheus BlackBox Exporter` and `Grafana`. It's a deprecated repo but it's fine for our test project.
+We use another helm repo (stable - https://charts.helm.sh/stable) for setup `prometheus BlackBox Exporter` and `Grafana`. It's a deprecated repo but it's fine for our test project.
 
 First step is to add helm repo:
 
